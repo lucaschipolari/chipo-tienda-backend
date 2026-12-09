@@ -18,6 +18,7 @@ public interface IProductRepository : IRepository<Product>
         ProductStatus? status = null,
         string? season = null,
         string? occasion = null,
+        string? tag = null,
         CancellationToken ct = default);
     Task<bool> SlugExistsAsync(string slug, Guid? excludeId = null, CancellationToken ct = default);
     Task<bool> SkuExistsAsync(string sku, Guid? excludeId = null, CancellationToken ct = default);

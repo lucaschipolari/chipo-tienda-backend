@@ -32,9 +32,10 @@ public class ProductsController : BaseApiController
         [FromQuery] string? status = null,
         [FromQuery] string? season = null,
         [FromQuery] string? occasion = null,
+        [FromQuery] string? tag = null,
         CancellationToken ct = default)
     {
-        var result = await Mediator.Send(new GetProductsQuery(page, pageSize, categoryId, search, status, season, occasion), ct);
+        var result = await Mediator.Send(new GetProductsQuery(page, pageSize, categoryId, search, status, season, occasion, tag), ct);
         return Ok(result);
     }
 
