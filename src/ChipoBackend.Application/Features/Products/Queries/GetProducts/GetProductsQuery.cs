@@ -14,7 +14,8 @@ public record GetProductsQuery(
     string? Status = null,
     string? Season = null,
     string? Occasion = null,
-    string? Tag = null
+    string? Tag = null,
+    string? ExcludeTag = null
 ) : IRequest<PagedResult<ProductListItemDto>>;
 
 public class GetProductsQueryHandler(IProductRepository productRepository)
@@ -33,7 +34,7 @@ public class GetProductsQueryHandler(IProductRepository productRepository)
         var (products, total) = await productRepository.GetPagedAsync(
             request.Page, request.PageSize,
             request.CategoryId, request.Search, statusFilter,
-            request.Season, request.Occasion, request.Tag, ct);
+            request.Season, request.Occasion, request.Tag, request.ExcludeTag, ct);
 
         var dtos = products.Select(p =>
         {

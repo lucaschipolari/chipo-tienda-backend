@@ -30,7 +30,7 @@ public class ProductRepository(AppDbContext context) : BaseRepository<Product>(c
     public async Task<(IReadOnlyList<Product> Items, int TotalCount)> GetPagedAsync(
         int page, int pageSize, Guid? categoryId = null, string? search = null,
         ProductStatus? status = null, string? season = null, string? occasion = null,
-        string? tag = null,
+        string? tag = null, string? excludeTag = null,
         CancellationToken ct = default)
     {
         var query = DbSet.Include(p => p.Variants).Include(p => p.Images).Include(p => p.Category).AsQueryable();
@@ -40,6 +40,7 @@ public class ProductRepository(AppDbContext context) : BaseRepository<Product>(c
         if (!string.IsNullOrWhiteSpace(season)) query = query.Where(p => p.Seasons.Contains(season));
         if (!string.IsNullOrWhiteSpace(occasion)) query = query.Where(p => p.Occasions.Contains(occasion));
         if (!string.IsNullOrWhiteSpace(tag)) query = query.Where(p => p.Tags.Contains(tag));
+        if (!string.IsNullOrWhiteSpace(excludeTag)) query = query.Where(p => !p.Tags.Contains(excludeTag));
         if (!string.IsNullOrWhiteSpace(search))
         {
             // ILIKE → búsqueda insensible a mayúsculas ("PEPE" encuentra "pepe")
