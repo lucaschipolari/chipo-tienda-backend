@@ -5,6 +5,7 @@ using ChipoBackend.Application.Features.Sales.Queries.GetSaleById;
 using ChipoBackend.Application.Features.Sales.Queries.GetSales;
 using ChipoBackend.Application.Features.Sales.Queries.GetSalesReport;
 using ChipoBackend.Application.Features.Sales.Queries.GetDecantSales;
+using ChipoBackend.Application.Features.Sales.Queries.GetRecentPublicSales;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -48,6 +49,12 @@ public class SalesController : BaseApiController
     [Authorize(Roles = "SuperAdmin,Admin,Supervisor")]
     public async Task<IActionResult> DecantsSold([FromQuery] string granularity = "day", CancellationToken ct = default)
         => Ok(await Mediator.Send(new GetDecantSalesQuery(granularity), ct));
+
+    /// <summary>Ventas recientes anonimizadas para la prueba social del storefront (público).</summary>
+    [HttpGet("recent-public")]
+    [AllowAnonymous]
+    public async Task<IActionResult> RecentPublic([FromQuery] int take = 20, CancellationToken ct = default)
+        => Ok(await Mediator.Send(new GetRecentPublicSalesQuery(take), ct));
 
     /// <summary>Registrar una venta directa (descuenta stock inmediatamente)</summary>
     [HttpPost]

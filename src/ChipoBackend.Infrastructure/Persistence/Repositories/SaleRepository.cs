@@ -20,6 +20,12 @@ public class SaleRepository(AppDbContext context) : BaseRepository<Sale>(context
             .Where(s => s.CreatedAt >= from && s.CreatedAt <= to)
             .ToListAsync(ct);
 
+    public async Task<IReadOnlyList<Sale>> GetRecentWithItemsAsync(int take, CancellationToken ct = default) =>
+        await DbSet.AsNoTracking().Include(s => s.Items)
+            .OrderByDescending(s => s.CreatedAt)
+            .Take(take)
+            .ToListAsync(ct);
+
     public async Task<(IReadOnlyList<Sale> Items, int TotalCount)> GetPagedAsync(
         int page, int pageSize, Guid? customerId = null,
         DateTime? from = null, DateTime? to = null,
