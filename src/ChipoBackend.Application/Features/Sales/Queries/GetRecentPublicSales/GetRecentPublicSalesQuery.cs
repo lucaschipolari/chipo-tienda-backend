@@ -8,7 +8,7 @@ namespace ChipoBackend.Application.Features.Sales.Queries.GetRecentPublicSales;
 /// Venta reciente anonimizada para la "prueba social" del storefront.
 /// No expone datos del cliente (ni nombre, ni monto): solo qué se vendió y cuándo.
 /// </summary>
-public record RecentPublicSaleDto(Guid ProductId, string ProductName, string ImageUrl, DateTime SoldAt);
+public record RecentPublicSaleDto(Guid ProductId, string ProductName, string ImageUrl, DateTime SoldAt, string Buyer);
 
 /// <summary>Últimas ventas del historial (productos publicados con imagen) para rotar en la tienda.</summary>
 public record GetRecentPublicSalesQuery(int Take = 20) : IRequest<IReadOnlyList<RecentPublicSaleDto>>;
@@ -43,6 +43,9 @@ public class GetRecentPublicSalesQueryHandler(
 
         foreach (var sale in sales.OrderByDescending(s => s.CreatedAt))
         {
+            var buyer = InitialOf(sale.CustomerName);
+            if (buyer is null) continue; // sin nombre -> no mostramos (siempre va con inicial)
+
             foreach (var item in sale.Items)
             {
                 if (!info.TryGetValue(item.ProductId, out var p)) continue; // no publicado / inexistente
@@ -53,12 +56,22 @@ public class GetRecentPublicSalesQueryHandler(
                     item.ProductId,
                     p.Name,
                     p.Image!,
-                    DateTime.SpecifyKind(sale.CreatedAt, DateTimeKind.Utc)));
+                    DateTime.SpecifyKind(sale.CreatedAt, DateTimeKind.Utc),
+                    buyer));
                 break; // un ítem por venta
             }
             if (result.Count >= take) break;
         }
 
         return result;
+    }
+
+    /// <summary>Primera inicial del nombre del comprador, anonimizada: "Maximiliano ..." -> "M.".</summary>
+    private static string? InitialOf(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return null;
+        var trimmed = name.TrimStart();
+        var c = trimmed.FirstOrDefault(char.IsLetter);
+        return c == default ? null : $"{char.ToUpperInvariant(c)}.";
     }
 }
