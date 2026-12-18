@@ -66,6 +66,7 @@ public static class DependencyInjection
         services.AddScoped<IAppSettingRepository, AppSettingRepository>();
         services.AddScoped<IAnalyticsEventRepository, AnalyticsEventRepository>();
         services.AddScoped<IComboRepository, ComboRepository>();
+        services.AddScoped<INewArrivalRepository, NewArrivalRepository>();
         services.AddScoped<ISaleRepository, SaleRepository>();
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
         services.AddScoped<IExpenseCategoryRepository, ExpenseCategoryRepository>();

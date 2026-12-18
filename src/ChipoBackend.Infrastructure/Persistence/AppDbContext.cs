@@ -86,6 +86,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ChipoBackend.Domain.Entities.Combos.Combo> Combos => Set<ChipoBackend.Domain.Entities.Combos.Combo>();
     public DbSet<ChipoBackend.Domain.Entities.Combos.ComboItem> ComboItems => Set<ChipoBackend.Domain.Entities.Combos.ComboItem>();
 
+    // Nuevos ingresos (carrusel del tope de la tienda)
+    public DbSet<ChipoBackend.Domain.Entities.Marketing.NewArrival> NewArrivals => Set<ChipoBackend.Domain.Entities.Marketing.NewArrival>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
