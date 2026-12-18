@@ -43,12 +43,13 @@ public class ProductRepository(AppDbContext context) : BaseRepository<Product>(c
         if (!string.IsNullOrWhiteSpace(excludeTag)) query = query.Where(p => !p.Tags.Contains(excludeTag));
         if (!string.IsNullOrWhiteSpace(search))
         {
-            // ILIKE → búsqueda insensible a mayúsculas ("PEPE" encuentra "pepe")
+            // unaccent + ILIKE → insensible a mayúsculas Y a acentos:
+            // "mandarin sky" encuentra "Mandarín Sky" (y viceversa).
             var pattern = $"%{search.Trim()}%";
             query = query.Where(p =>
-                EF.Functions.ILike(p.Name, pattern) ||
+                EF.Functions.ILike(EF.Functions.Unaccent(p.Name), EF.Functions.Unaccent(pattern)) ||
                 EF.Functions.ILike(p.Sku, pattern) ||
-                p.Tags.Any(t => EF.Functions.ILike(t, pattern)));
+                p.Tags.Any(t => EF.Functions.ILike(EF.Functions.Unaccent(t), EF.Functions.Unaccent(pattern))));
         }
 
         var total = await query.CountAsync(ct);

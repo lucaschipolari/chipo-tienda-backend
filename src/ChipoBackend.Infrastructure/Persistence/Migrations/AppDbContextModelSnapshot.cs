@@ -21,6 +21,7 @@ namespace ChipoBackend.Infrastructure.Persistence.Migrations
                 .HasAnnotation("ProductVersion", "9.0.5")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("ChipoBackend.Domain.Entities.Analytics.AnalyticsEvent", b =>
