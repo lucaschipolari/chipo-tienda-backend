@@ -19,6 +19,21 @@ public class NewArrivalsController : BaseApiController
     public async Task<IActionResult> GetAll(CancellationToken ct)
         => Ok(await Mediator.Send(new GetNewArrivalsQuery(false), ct));
 
+    /// <summary>Estado del interruptor global del carrusel — panel.</summary>
+    [HttpGet("enabled")]
+    [Authorize(Roles = "SuperAdmin,Admin,Supervisor")]
+    public async Task<IActionResult> GetEnabled(CancellationToken ct)
+        => Ok(new { enabled = await Mediator.Send(new GetNewArrivalsEnabledQuery(), ct) });
+
+    /// <summary>Prende o apaga el carrusel completo.</summary>
+    [HttpPut("enabled")]
+    [Authorize(Roles = "SuperAdmin,Admin,Supervisor")]
+    public async Task<IActionResult> SetEnabled([FromBody] NewArrivalStatusRequest body, CancellationToken ct)
+    {
+        await Mediator.Send(new SetNewArrivalsEnabledCommand(body.IsActive), ct);
+        return NoContent();
+    }
+
     [HttpPost]
     [Authorize(Roles = "SuperAdmin,Admin,Supervisor")]
     public async Task<IActionResult> Create([FromBody] CreateNewArrivalCommand command, CancellationToken ct)
